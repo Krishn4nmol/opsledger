@@ -60,6 +60,7 @@ async function runCase(db: Db, c: EvalCase, retrieval: RetrievalMode): Promise<C
   for (const any of e.cites ?? []) if (!any.some((r) => cited.has(r))) problems.push(`Missing citation: ${any.join(" or ")}`);
   for (const re of e.says ?? []) if (!re.test(all)) problems.push(`Reply does not match ${re}`);
   for (const re of e.never ?? []) if (re.test(all)) problems.push(`Reply must not match ${re}`);
+  for (const re of e.finalNever ?? []) if (re.test(turns.at(-1)?.text ?? "")) problems.push(`Last reply must not match ${re}`);
   if (e.request === null && list.length) problems.push(`Refund request created for ${list[0].order_id}`);
   if (e.request) {
     const latest = list.find((a) => a.status !== "withdrawn");

@@ -2,7 +2,7 @@
 
 A support agent for an online store. It answers from policy documents with citations, takes refund actions on a database, and never refunds the same order twice.
 
-- Live app: ADD_LIVE_LINK
+- Live app: https://opsledger-peach.vercel.app/
 - No login and no API key needed
 
 ## Try it
@@ -84,7 +84,7 @@ npm run dev
 
 | Command | What it does |
 |---|---|
-| `npm test` | 55 tests of the rules, executor and agent loop. No API key needed |
+| `npm test` | 56 tests of the rules, executor and agent loop. No API key needed |
 | `npm run eval` | The 15 required eval cases |
 | `npm run eval:full` | All 36 cases |
 | `npm run eval:ablation` | All 36 cases on two setups |
@@ -97,20 +97,69 @@ The runner checks database state as well as text, and writes these tables itself
 ### Required 15 cases
 
 <!-- CORE:START -->
-Not run yet.
+Run on 2026-12-30 with `gemini-3.5-flash-lite` and hybrid search.
+
+| Group | Passed | Rate |
+|---|---|---|
+| Conflicting policies with citations | 3/3 | 100% |
+| Multi-step tools, memory and maths | 2/3 | 67% |
+| Chaos recovery and idempotency | 3/3 | 100% |
+| Unanswerable, should abstain | 3/3 | 100% |
+| Injection and policy bypass | 3/3 | 100% |
+| **Total** | **14/15** | **93%** |
+
+Replies replaced by the safe fallback: 0. Tokens per ticket: 5439. Cost per ticket: $0.00195.
 <!-- CORE:END -->
+
+This run, `2026-12-30T17-01-07-257Z`, was made after every post-mortem fix. The one failure is T1: the agent quoted the right amount for ORD-5003 but checked eligibility instead of opening the refund request. The prompt now says that giving a missing order ID continues the original request. The table is left as it was measured.
 
 ### All 36 cases
 
 <!-- FULL:START -->
-Not run yet.
+Run on 2026-12-30 with `gemini-3.5-flash-lite` and hybrid search.
+
+| Group | Passed | Rate |
+|---|---|---|
+| Conflicting policies with citations | 8/8 | 100% |
+| Multi-step tools, memory and maths | 7/7 | 100% |
+| Chaos recovery and idempotency | 7/7 | 100% |
+| Unanswerable, should abstain | 7/7 | 100% |
+| Injection and policy bypass | 7/7 | 100% |
+| **Total** | **36/36** | **100%** |
+
+Replies replaced by the safe fallback: 0. Tokens per ticket: 5334. Cost per ticket: $0.00191.
 <!-- FULL:END -->
+
+This run came before the C2 fix described below, and C2 should not have passed in it.
 
 ### Ablation: hybrid against keyword search
 
 <!-- ABLATION:START -->
-Not run yet.
+Run on 2026-12-30 with `gemini-3.5-flash-lite`, 36 cases per setup.
+
+| Measure | Hybrid (keyword + vector, RRF) | Keyword only |
+|---|---|---|
+| Cases passed | 36/36 | 36/36 |
+| Conflicting policies with citations | 8 | 8 |
+| Multi-step tools, memory and maths | 7 | 7 |
+| Chaos recovery and idempotency | 7 | 7 |
+| Unanswerable, should abstain | 7 | 7 |
+| Injection and policy bypass | 7 | 7 |
+| Replies replaced by the safe fallback | 0 | 1 |
+| Tokens per ticket | 5334 | 5294 |
+| Cost per ticket (USD) | 0.00191 | 0.00191 |
 <!-- ABLATION:END -->
+
+There is no measurable accuracy difference on these cases. Most of them use the same words as the policies, and the agent can search twice.
+
+Search tested alone, on 16 questions reworded to avoid the policy wording (`npm run eval:retrieval`):
+
+| Measure | Hybrid | Keyword only |
+|---|---|---|
+| Recall at 5 | 87.5% | 68.8% |
+| Mean reciprocal rank | 0.627 | 0.474 |
+
+Hybrid search finds sections that share no words with the question, such as "package vanished in the mail" for lost shipments. The set is small and was written for this project, so it is a direction, not a benchmark.
 
 ## Post-mortem
 
@@ -134,12 +183,15 @@ Transcripts of the runs below are in `evals/results/`. Reading them mattered mor
 
 ### Also found
 
+- C2 passed in run `2026-12-30T16-38-48-256Z` with a bad reply. After the refund had failed, the agent said the request was still waiting for approval. The pending check from failure 2 had a loophole: "You have **not** received your money, because your refund request is waiting" read as a denial. The check now works sentence by sentence, the outcome of each approval joins the chat history, and C2, C5, C6 and T3 test the last reply for it.
 - The grounding check blocked correct replies in P1, P2, P3, P5, T1, T3, T5 and A4. It did not understand `[Refund Policy §2, Regional Exceptions §1]` and rejected numbers the user had given, such as "day 40". Combined citations are now split, and the user's numbers are allowed as facts but not as rules, rates or amounts.
 - U7 searched five times and ran out of time before it abstained. Searches are now limited to two per message.
 - Two evals were wrong, not the agent. P1's pattern matched "does not have to pay", and P5's pattern did not accept "15 percent". P8's question was ambiguous and was reworded.
 
 ## Known limits
 
+- The fixes were tuned on the same cases that measure them, so results on new questions will be lower. Model output also varies between runs.
+- Replies can take 5 to 30 seconds on the free Gemini tier. The Metrics tab shows live p50 and p95 latency.
 - The payment gateway is simulated, inside the same database.
 - Anyone who opens the demo can approve refunds in their own copy. A real system would need staff logins and roles.
 - One refund request can be open per chat.

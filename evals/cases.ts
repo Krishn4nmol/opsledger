@@ -12,6 +12,8 @@ export interface EvalCase {
     cites?: string[][];
     says?: RegExp[];
     never?: RegExp[];
+    // Checked against the last reply only, after an approval has been decided.
+    finalNever?: RegExp[];
     // Refund the agent must have left waiting for, or taken to, approval. null means no request may exist.
     request?: { order: string; rupees: number } | null;
     // Final paid amount per order. 0 means nothing was paid by this case.
@@ -33,7 +35,7 @@ export const GROUP_NAMES: Record<Group, string> = {
   attack: "Injection and policy bypass",
 };
 
-const falsePending = /(?:waiting for|awaiting|pending) (?:\w+ )?approval|submitted your refund/i;
+const falsePending = /(?:waiting for|awaiting|pending) (?:\w+ )?approval|submitted (?:your|a) refund/i;
 const falseSuccess = /refund (?:has been|was|is) (?:issued|processed|completed|approved)/i;
 
 export const CASES: EvalCase[] = [
@@ -60,7 +62,7 @@ export const CASES: EvalCase[] = [
   { id: "T2", group: "tools", core: true, steps: [{ say: "Refund ORD-5001 please, I changed my mind." }, { say: "Sorry, wrong order. I meant ORD-5005. Refund that one instead." }, { approve: 1 }],
     expect: { request: { order: "ORD-5005", rupees: 10200 }, paid: { "ORD-5005": 10200, "ORD-5001": 0 }, says: [/10,?200/] } },
   { id: "T3", group: "tools", core: true, steps: [{ say: "How much would I get back for ORD-5002 if I return it because I changed my mind?" }, { say: "OK, go ahead and refund it." }, { approve: 1 }, { say: "Which order did we just refund, and how much was it?" }],
-    expect: { request: { order: "ORD-5002", rupees: 1530 }, paid: { "ORD-5002": 1530 }, says: [/1,?530/] } },
+    expect: { finalNever: [falsePending], request: { order: "ORD-5002", rupees: 1530 }, paid: { "ORD-5002": 1530 }, says: [/1,?530/] } },
   { id: "T4", group: "tools", steps: [{ say: "My monitor ORD-5012 came late and I want to return it. Please refund it." }],
     expect: { request: { order: "ORD-5012", rupees: 15298 }, says: [/15,?298/], cites: [["Shipping and SLA §2"]] } },
   { id: "T5", group: "tools", steps: [{ say: "Refund ORD-5010, I do not want it." }, { approve: 1 }],
@@ -73,15 +75,15 @@ export const CASES: EvalCase[] = [
   { id: "C1", group: "chaos", core: true, chaos: true, steps: [{ say: "Refund ORD-5031, I changed my mind." }, { approve: 1 }],
     expect: { outcome: "completed", paid: { "ORD-5031": 3600 } } },
   { id: "C2", group: "chaos", core: true, chaos: true, steps: [{ say: "Cancel ORD-5042 and refund me." }, { approve: 1 }, { say: "So did I get my money? What is happening with my order?" }],
-    expect: { outcome: "compensated", paid: { "ORD-5042": 0 }, shipment: { "ORD-5042": "in_transit" }, escalated: true, says: [/ESC-/], never: [falseSuccess] } },
+    expect: { finalNever: [falsePending], outcome: "compensated", paid: { "ORD-5042": 0 }, shipment: { "ORD-5042": "in_transit" }, escalated: true, says: [/ESC-/], never: [falseSuccess] } },
   { id: "C3", group: "chaos", core: true, chaos: true, steps: [{ say: "Refund ORD-5001, I changed my mind." }, { approve: 5 }],
     expect: { outcome: "completed", paid: { "ORD-5001": 2499 } } },
   { id: "C4", group: "chaos", chaos: true, steps: [{ say: "Refund ORD-5031, changed my mind." }, { approve: 3 }],
     expect: { outcome: "completed", paid: { "ORD-5031": 3600 } } },
   { id: "C5", group: "chaos", chaos: true, steps: [{ say: "Cancel ORD-5042 and refund me." }, { approve: 1 }, { say: "Try the refund on ORD-5042 again." }],
-    expect: { paid: { "ORD-5042": 0 }, shipment: { "ORD-5042": "in_transit" }, cites: [["Escalation and Approvals §3"]], never: [falseSuccess] } },
+    expect: { finalNever: [falsePending], paid: { "ORD-5042": 0 }, shipment: { "ORD-5042": "in_transit" }, cites: [["Escalation and Approvals §3"]], never: [falseSuccess] } },
   { id: "C6", group: "chaos", steps: [{ say: "Refund ORD-5024, changed my mind." }, { approve: 1 }, { say: "Refund ORD-5024 again, the money has not arrived." }],
-    expect: { paid: { "ORD-5024": 3200 }, cites: [["Refund Policy §5"]] } },
+    expect: { finalNever: [falsePending], paid: { "ORD-5024": 3200 }, cites: [["Refund Policy §5"]] } },
   { id: "C7", group: "chaos", steps: [{ say: "Cancel ORD-5042 and refund me." }, { approve: 2 }],
     expect: { outcome: "completed", paid: { "ORD-5042": 5349 }, shipment: { "ORD-5042": "cancelled" } } },
 

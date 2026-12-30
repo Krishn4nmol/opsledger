@@ -1,0 +1,21 @@
+{
+  "keyword": {
+    "recallAt5": 0.688,
+    "mrr": 0.474,
+    "misses": [
+      "package vanished in the mail",
+      "product is broken, do I still pay a fee",
+      "who checks that an item is faulty",
+      "stop an order that has not arrived yet",
+      "suspicious customer asking for money back"
+    ]
+  },
+  "hybrid": {
+    "recallAt5": 0.875,
+    "mrr": 0.627,
+    "misses": [
+      "who checks that an item is faulty",
+      "suspicious customer asking for money back"
+    ]
+  }
+}

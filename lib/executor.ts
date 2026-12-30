@@ -58,11 +58,17 @@ export interface DecisionResult {
   steps: TraceStep[];
 }
 
+// The outcome joins the chat history, so the model does not repeat the older "waiting for approval" message.
+const remember = (db: Db, ws: string, sessionId: string, message: string) =>
+  db.query("UPDATE sessions SET history = history || $3::jsonb WHERE ws = $1 AND id = $2", [
+    ws, sessionId, JSON.stringify([{ role: "model", parts: [{ text: message }] }]),
+  ]);
+
 export async function decideAction(
   db: Db, ws: string,
   input: { actionId: string; key: string; decision: "approve" | "reject"; chaos: boolean; fault?: Fault },
 ): Promise<DecisionResult> {
-  const start = await db.tx(async (q): Promise<{ done: DecisionResult } | { run: ActionRow }> => {
+  const start = await db.tx(async (q): Promise<{ done: DecisionResult; sessionId?: string } | { run: ActionRow }> => {
     const done = (status: DecisionResult["status"], message: string, replay = false) => ({ done: { status, message, replay, steps: [] } });
 
     const [action] = await q.query<ActionRow>("SELECT * FROM actions WHERE ws = $1 AND id = $2 FOR UPDATE", [ws, input.actionId]);
@@ -75,7 +81,7 @@ export async function decideAction(
     const close = async (status: Action["status"], message: string) => {
       await q.query("UPDATE actions SET status = $3, result = $4, updated_at = now() WHERE ws = $1 AND id = $2", [ws, action.id, status, message]);
       await log(q, ws, action.id, status, message);
-      return done(status, message);
+      return { ...done(status, message), sessionId: action.session_id };
     };
     if (input.decision === "reject") return close("rejected", `Refund for ${action.order_id} was rejected. Nothing was changed.`);
 
@@ -108,8 +114,13 @@ export async function decideAction(
     return { run: row };
   });
 
-  if ("done" in start) return start.done;
-  return payOut(db, ws, start.run, input.fault);
+  if ("done" in start) {
+    if (start.sessionId) await remember(db, ws, start.sessionId, start.done.message);
+    return start.done;
+  }
+  const result = await payOut(db, ws, start.run, input.fault);
+  if (!result.replay) await remember(db, ws, start.run.session_id, result.message);
+  return result;
 }
 
 // Safe to run twice for the same action: the gateway dedupes on the key and the final update is guarded by status.
@@ -198,7 +209,9 @@ export async function recoverStale(db: Db, ws: string, olderThanMs = LIMITS.stal
   for (const row of rows) {
     await log(db, ws, row.id, "recovered", "resumed after an interrupted run");
     const result = await payOut(db, ws, row);
-    if (!result.replay) out.push({ session_id: row.session_id, message: result.message });
+    if (result.replay) continue;
+    await remember(db, ws, row.session_id, result.message);
+    out.push({ session_id: row.session_id, message: result.message });
   }
   return out;
 }

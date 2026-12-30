@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { runTurn } from "../lib/agent";
+import { decideAction } from "../lib/executor";
 import { ModelUnavailable } from "../lib/gemini";
 import { checkGrounding, normalizeCitations } from "../lib/grounding";
 import { search } from "../lib/retrieval";
@@ -132,6 +133,7 @@ test("citation styles are normalised", () => {
   assert.equal(normalizeCitations("Fee [Refund Policy §1, §2]."), "Fee [Refund Policy §1] [Refund Policy §2].");
   assert.equal(normalizeCitations("See Account Tier Rules §3 now."), "See [Account Tier Rules §3] now.");
   assert.equal(normalizeCitations("Fee [Refund Policy §2]."), "Fee [Refund Policy §2].");
+  assert.equal(normalizeCitations("You get ₹1,530.00 [check_eligibility]."), "You get ₹1,530.00.");
 });
 
 test("user numbers are fine as facts but not as rules", () => {
@@ -177,4 +179,23 @@ test("a changed rule always arrives with its addendum", async () => {
   const { addendaFor, getSection } = await import("../lib/policies");
   assert.deepEqual(addendaFor([getSection("Refund Policy §2")!]).map((s) => s.ref), ["Addendum 2026-A §1"]);
   assert.deepEqual(addendaFor([getSection("Warranty §2")!]), []);
+});
+
+test("after a failed refund the agent cannot say it is still waiting", async () => {
+  const { db, ws, session } = await sandbox();
+  await runTurn(db, ws, session, "Cancel ORD-5042", {
+    ...keyword,
+    llm: scripted([["request_refund", { order_id: "ORD-5042", reason: "change_of_mind" }]], [["respond", { kind: "chat", text: "Please click Approve." }]]),
+  });
+  const [a] = await db.query("SELECT id, idempotency_key FROM actions WHERE ws = $1", [ws]);
+  await decideAction(db, ws, { actionId: a.id, key: a.idempotency_key, decision: "approve", chaos: true });
+  const wrong = "You have not received your money yet, because your refund request of ₹5,349.00 is currently waiting for approval.";
+  const llm = scripted([["respond", { kind: "chat", text: wrong }]], [["respond", { kind: "chat", text: "The refund failed, no request is waiting for approval and a person has taken over." }]]);
+  let first = "";
+  const r = await runTurn(db, ws, session, "Did I get my money?", {
+    ...keyword, llm: async (q) => { first ||= JSON.stringify(q.contents); return llm(q); },
+  });
+  assert.match(first, /did not go through after 3 attempts/);
+  assert.match(llm.seen[1], /No refund request is waiting/);
+  assert.equal(r.blocked, false);
 });

@@ -47,6 +47,16 @@ async function serverState(db: Db, ws: string, sessionId: string) {
   };
 }
 
+function mergeModelTurns(history: Content[]): Content[] {
+  const out: Content[] = [];
+  for (const c of history) {
+    const last = out[out.length - 1];
+    if (last?.role === "model" && c.role === "model") out[out.length - 1] = { role: "model", parts: [...last.parts, ...c.parts] };
+    else out.push(c);
+  }
+  return out;
+}
+
 // Drops old turns, but only cuts at the start of a user message so tool calls keep their results.
 function trimHistory(history: Content[], max = 40): Content[] {
   if (history.length <= max) return history;
@@ -72,7 +82,7 @@ export async function runTurn(
   const session = await loadSession(db, ws, sessionId);
   const trace: TraceStep[] = [];
   const evidence: Evidence = { refs: [], numbers: [], refundPaid: false, ...session.evidence, requestPending: false };
-  const contents = trimHistory([...session.history, { role: "user", parts: [{ text: userText }] }]);
+  const contents = trimHistory([...mergeModelTurns(session.history), { role: "user", parts: [{ text: userText }] }]);
   const userNumbers = contents.flatMap((c) => (c.role === "user" ? c.parts.flatMap((p) => numbersIn(p.text ?? "")) : []));
   const ctx = { db, ws, sessionId, retrieval: opts.retrieval ?? "hybrid" };
 

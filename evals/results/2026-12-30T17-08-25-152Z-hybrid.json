@@ -1,0 +1,134 @@
+{
+  "mode": "hybrid",
+  "model": "gemini-3.5-flash-lite",
+  "stats": {
+    "passed": 1,
+    "total": 1,
+    "fallbacks": 0,
+    "tokensPerTicket": 4867,
+    "costPerTicket": 0.0018384999999999999
+  },
+  "results": [
+    {
+      "id": "T1",
+      "group": "tools",
+      "core": true,
+      "status": "pass",
+      "problems": [],
+      "replies": [
+        "Could you please provide your order ID so I can assist you with your refund request?",
+        "I have submitted your refund request for order ORD-5003 for ₹7,200.00, which includes a 10% restocking fee of ₹800.00 [Addendum 2026-A §1] while the original shipping fee is not refunded [Refund Policy §3]. The request is currently awaiting approval, so please review and click Approve."
+      ],
+      "turns": [
+        {
+          "turnId": "TRN-c7cf1333",
+          "text": "Could you please provide your order ID so I can assist you with your refund request?",
+          "kind": "clarify",
+          "blocked": false,
+          "trace": [
+            {
+              "type": "llm",
+              "name": "step 1",
+              "ms": 1199,
+              "retries": 0,
+              "tokens": {
+                "in": 1416,
+                "out": 37
+              },
+              "output": [
+                "respond"
+              ]
+            },
+            {
+              "type": "grounding",
+              "name": "passed",
+              "ms": 0,
+              "input": "Could you please provide your order ID so I can assist you with your refund request?",
+              "output": []
+            }
+          ],
+          "latencyMs": 1205,
+          "tokensIn": 1416,
+          "tokensOut": 37,
+          "costUsd": 0.0005172999999999999
+        },
+        {
+          "turnId": "TRN-e6df0e01",
+          "text": "I have submitted your refund request for order ORD-5003 for ₹7,200.00, which includes a 10% restocking fee of ₹800.00 [Addendum 2026-A §1] while the original shipping fee is not refunded [Refund Policy §3]. The request is currently awaiting approval, so please review and click Approve.",
+          "kind": "answer",
+          "blocked": false,
+          "trace": [
+            {
+              "type": "llm",
+              "name": "step 1",
+              "ms": 4036,
+              "retries": 0,
+              "tokens": {
+                "in": 1443,
+                "out": 33
+              },
+              "output": [
+                "request_refund"
+              ]
+            },
+            {
+              "type": "tool",
+              "name": "request_refund",
+              "ms": 19,
+              "input": {
+                "order_id": "ORD-5003",
+                "reason": "change_of_mind"
+              },
+              "output": {
+                "status": "awaiting_approval",
+                "order_id": "ORD-5003",
+                "decision": "eligible",
+                "explanation": "Eligible, inside the 30 day refund window.",
+                "refund_amount": "₹7,200.00",
+                "calculation": [
+                  "Item price: ₹8,000.00",
+                  "Days since delivery: 21",
+                  "Restocking fee: 10% = ₹800.00 [Addendum 2026-A §1]",
+                  "Shipping fee: not refunded [Refund Policy §3]",
+                  "Refund total: ₹7,200.00"
+                ],
+                "cancels_shipment": false,
+                "policy": {
+                  "Refund Policy §1": "Customers may request a refund within 30 days of delivery. Day counting starts on the delivery date recorded by the carrier.",
+                  "Refund Policy §2": "A restocking fee of 15% of the item price applies when the refund is requested more than 14 days after delivery. Requests made on or before day 14 carry no restocking fee.",
+                  "Addendum 2026-A §1": "For orders placed on or after 1 December 2026, the restocking fee in Refund Policy §2 is 10% of the item price instead of 15%. Orders placed before that date keep the 15% rate.",
+                  "Refund Policy §3": "The original shipping fee is not refunded on a change of mind return."
+                },
+                "next_step": "Tell the user to review and click Approve. The refund has NOT happened yet."
+              }
+            },
+            {
+              "type": "llm",
+              "name": "step 2",
+              "ms": 7055,
+              "retries": 0,
+              "tokens": {
+                "in": 1836,
+                "out": 102
+              },
+              "output": [
+                "respond"
+              ]
+            },
+            {
+              "type": "grounding",
+              "name": "passed",
+              "ms": 0,
+              "input": "I have submitted your refund request for order ORD-5003 for ₹7,200.00, which includes a 10% restocking fee of ₹800.00 [Addendum 2026-A §1] while the original shipping fee is not refunded [Refund Policy §3]. The request is currently awaiting approval, so please review and click Approve.",
+              "output": []
+            }
+          ],
+          "latencyMs": 11115,
+          "tokensIn": 3279,
+          "tokensOut": 135,
+          "costUsd": 0.0013211999999999998
+        }
+      ]
+    }
+  ]
+}

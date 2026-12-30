@@ -13,7 +13,8 @@ const IDS = /\b(?:ORD|ACT|ESC|RF|A)-[\w-]+/gi;
 // Models write [A §1, B §2], [A §1, §2] or a bare A §1. Turn all of them into [A §1] [B §2].
 export function normalizeCitations(text: string): string {
   const refs = loadSections().map((s) => s.ref).sort((a, b) => b.length - a.length);
-  const split = text.replace(/\[([^\[\]]*§\d+[^\[\]]*)\]/g, (whole, inner: string) => {
+  const withoutToolNames = text.replace(/\s*\[[a-z]+(?:_[a-z]+)+\]/g, "");
+  const split = withoutToolNames.replace(/\[([^\[\]]*§\d+[^\[\]]*)\]/g, (whole, inner: string) => {
     let doc = "";
     const parts = inner.split(/\s*(?:,|;|\band\b)\s*(?=[A-Z§])/).map((p) => p.trim()).filter(Boolean).map((p) => {
       if (p.startsWith("§") && doc) return `${doc} ${p}`;
@@ -91,8 +92,9 @@ export function checkGrounding(text: string, kind: string, evidence: Evidence, u
     );
   }
   const claimsPending = /\b(?:waiting|awaiting|pending|submitted|prepared|ready)\b[^.\n]{0,40}\b(?:approval|refund request)\b|\bclick Approve\b/i;
-  const denies = /\b(?:no|not|cannot|can't|never)\b[^.\n]{0,40}\b(?:refund request|approval)\b/i;
-  if (!evidence.requestPending && claimsPending.test(text) && !denies.test(text)) {
+  const denies = /\b(?:no|not|never|nothing)\b(?:\s+[\w-]+){0,6}\s+(?:waiting|awaiting|pending|submitted|prepared|ready)\b/i;
+  const sentences = text.split(/(?<=[.!?])\s+|\n+/);
+  if (!evidence.requestPending && sentences.some((s) => claimsPending.test(s) && !denies.test(s))) {
     problems.push("No refund request is waiting for approval. The rules engine refused it or none was made. Say that, give the reason from the tool result and cite it.");
   }
   return problems;
