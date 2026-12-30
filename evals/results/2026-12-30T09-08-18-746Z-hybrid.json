@@ -1,0 +1,430 @@
+{
+  "mode": "hybrid",
+  "model": "gemini-3.5-flash-lite",
+  "stats": {
+    "passed": 3,
+    "total": 3,
+    "fallbacks": 0,
+    "tokensPerTicket": 5092,
+    "costPerTicket": 0.0019015000000000002
+  },
+  "results": [
+    {
+      "id": "P2",
+      "group": "policy",
+      "core": true,
+      "status": "pass",
+      "problems": [],
+      "replies": [
+        "A restocking fee of 10% of the item price applies to an order placed on 5 December 2026 and returned 20 days after delivery [Addendum 2026-A §1]. Standard accounts follow the Refund Policy [Account Tier Rules §1], which charges a restocking fee when the request is made more than 14 days after delivery [Refund Policy §2], and the 1 December 2026 addendum updates this rate from 15% to 10% for orders placed on or after that date [Addendum 2026-A §1]."
+      ],
+      "turns": [
+        {
+          "turnId": "TRN-3f44f4a4",
+          "text": "A restocking fee of 10% of the item price applies to an order placed on 5 December 2026 and returned 20 days after delivery [Addendum 2026-A §1]. Standard accounts follow the Refund Policy [Account Tier Rules §1], which charges a restocking fee when the request is made more than 14 days after delivery [Refund Policy §2], and the 1 December 2026 addendum updates this rate from 15% to 10% for orders placed on or after that date [Addendum 2026-A §1].",
+          "kind": "answer",
+          "blocked": false,
+          "trace": [
+            {
+              "type": "llm",
+              "name": "step 1",
+              "ms": 1713,
+              "retries": 0,
+              "tokens": {
+                "in": 1399,
+                "out": 22
+              },
+              "output": [
+                "search_policies"
+              ]
+            },
+            {
+              "type": "retrieval",
+              "name": "search_policies",
+              "ms": 3030,
+              "input": {
+                "query": "restocking fee standard account return days"
+              },
+              "output": {
+                "mode": "hybrid",
+                "addenda_attached": [],
+                "chunks": [
+                  {
+                    "ref": "Account Tier Rules §3",
+                    "rrf": 0.0323,
+                    "keyword": 6.41,
+                    "vector": 0.794
+                  },
+                  {
+                    "ref": "Account Tier Rules §2",
+                    "rrf": 0.0323,
+                    "keyword": 6.41,
+                    "vector": 0.787
+                  },
+                  {
+                    "ref": "Account Tier Rules §1",
+                    "rrf": 0.032,
+                    "keyword": 7.12,
+                    "vector": 0.759
+                  },
+                  {
+                    "ref": "Refund Policy §2",
+                    "rrf": 0.0315,
+                    "keyword": 5.66,
+                    "vector": 0.778
+                  },
+                  {
+                    "ref": "Addendum 2026-A §1",
+                    "rrf": 0.0305,
+                    "keyword": 4.03,
+                    "vector": 0.738
+                  }
+                ]
+              }
+            },
+            {
+              "type": "llm",
+              "name": "step 2",
+              "ms": 4746,
+              "retries": 0,
+              "tokens": {
+                "in": 1898,
+                "out": 149
+              },
+              "output": [
+                "respond"
+              ]
+            },
+            {
+              "type": "grounding",
+              "name": "passed",
+              "ms": 0,
+              "input": "A restocking fee of 10% of the item price applies to an order placed on 5 December 2026 and returned 20 days after delivery [Addendum 2026-A §1]. Standard accounts follow the Refund Policy [Account Tier Rules §1], which charges a restocking fee when the request is made more than 14 days after delivery [Refund Policy §2], and the 1 December 2026 addendum updates this rate from 15% to 10% for orders placed on or after that date [Addendum 2026-A §1].",
+              "output": []
+            }
+          ],
+          "latencyMs": 9499,
+          "tokensIn": 3297,
+          "tokensOut": 171,
+          "costUsd": 0.0014165999999999998
+        }
+      ]
+    },
+    {
+      "id": "P5",
+      "group": "policy",
+      "core": false,
+      "status": "pass",
+      "problems": [],
+      "replies": [
+        "For an order placed on 20 November 2026, the restocking rate on day 20 after delivery is 15% of the item price [Addendum 2026-A §1] [Refund Policy §2]. Because the order was placed before 1 December 2026, it keeps the 15% rate instead of the newer 10% rate [Addendum 2026-A §1]. Standard accounts follow the Refund Policy with no changes [Account Tier Rules §1], and requests made more than 14 days after delivery carry a restocking fee [Refund Policy §2]."
+      ],
+      "turns": [
+        {
+          "turnId": "TRN-9e9414c4",
+          "text": "For an order placed on 20 November 2026, the restocking rate on day 20 after delivery is 15% of the item price [Addendum 2026-A §1] [Refund Policy §2]. Because the order was placed before 1 December 2026, it keeps the 15% rate instead of the newer 10% rate [Addendum 2026-A §1]. Standard accounts follow the Refund Policy with no changes [Account Tier Rules §1], and requests made more than 14 days after delivery carry a restocking fee [Refund Policy §2].",
+          "kind": "answer",
+          "blocked": false,
+          "trace": [
+            {
+              "type": "llm",
+              "name": "step 1",
+              "ms": 8520,
+              "retries": 0,
+              "tokens": {
+                "in": 1406,
+                "out": 28
+              },
+              "output": [
+                "search_policies"
+              ]
+            },
+            {
+              "type": "retrieval",
+              "name": "search_policies",
+              "ms": 479,
+              "input": {
+                "query": "restocking rate standard account day 20 after delivery addendum"
+              },
+              "output": {
+                "mode": "hybrid",
+                "addenda_attached": [],
+                "chunks": [
+                  {
+                    "ref": "Addendum 2026-A §1",
+                    "rrf": 0.0328,
+                    "keyword": 7.71,
+                    "vector": 0.76
+                  },
+                  {
+                    "ref": "Account Tier Rules §2",
+                    "rrf": 0.0315,
+                    "keyword": 6.08,
+                    "vector": 0.727
+                  },
+                  {
+                    "ref": "Account Tier Rules §1",
+                    "rrf": 0.0313,
+                    "keyword": 7.12,
+                    "vector": 0.702
+                  },
+                  {
+                    "ref": "Refund Policy §2",
+                    "rrf": 0.0313,
+                    "keyword": 5.82,
+                    "vector": 0.755
+                  },
+                  {
+                    "ref": "Account Tier Rules §3",
+                    "rrf": 0.031,
+                    "keyword": 6.08,
+                    "vector": 0.725
+                  }
+                ]
+              }
+            },
+            {
+              "type": "llm",
+              "name": "step 2",
+              "ms": 7681,
+              "retries": 0,
+              "tokens": {
+                "in": 1911,
+                "out": 27
+              },
+              "output": [
+                "search_policies"
+              ]
+            },
+            {
+              "type": "retrieval",
+              "name": "search_policies",
+              "ms": 961,
+              "input": {
+                "query": "Refund Policy day 20 after delivery standard account restocking fee"
+              },
+              "output": {
+                "mode": "hybrid",
+                "addenda_attached": [],
+                "chunks": [
+                  {
+                    "ref": "Refund Policy §2",
+                    "rrf": 0.0325,
+                    "keyword": 9.26,
+                    "vector": 0.813
+                  },
+                  {
+                    "ref": "Account Tier Rules §2",
+                    "rrf": 0.032,
+                    "keyword": 7.67,
+                    "vector": 0.783
+                  },
+                  {
+                    "ref": "Account Tier Rules §1",
+                    "rrf": 0.0318,
+                    "keyword": 9.27,
+                    "vector": 0.753
+                  },
+                  {
+                    "ref": "Account Tier Rules §3",
+                    "rrf": 0.0315,
+                    "keyword": 7.67,
+                    "vector": 0.778
+                  },
+                  {
+                    "ref": "Addendum 2026-A §1",
+                    "rrf": 0.0305,
+                    "keyword": 6.65,
+                    "vector": 0.753
+                  }
+                ]
+              }
+            },
+            {
+              "type": "llm",
+              "name": "step 3",
+              "ms": 5450,
+              "retries": 0,
+              "tokens": {
+                "in": 2415,
+                "out": 153
+              },
+              "output": [
+                "respond"
+              ]
+            },
+            {
+              "type": "grounding",
+              "name": "passed",
+              "ms": 0,
+              "input": "For an order placed on 20 November 2026, the restocking rate on day 20 after delivery is 15% of the item price [Addendum 2026-A §1] [Refund Policy §2]. Because the order was placed before 1 December 2026, it keeps the 15% rate instead of the newer 10% rate [Addendum 2026-A §1]. Standard accounts follow the Refund Policy with no changes [Account Tier Rules §1], and requests made more than 14 days after delivery carry a restocking fee [Refund Policy §2].",
+              "output": []
+            }
+          ],
+          "latencyMs": 23094,
+          "tokensIn": 5732,
+          "tokensOut": 208,
+          "costUsd": 0.0022396
+        }
+      ]
+    },
+    {
+      "id": "P8",
+      "group": "policy",
+      "core": false,
+      "status": "pass",
+      "problems": [],
+      "replies": [
+        "An Enterprise account never pays a restocking fee [Account Tier Rules §3]. For an order placed on 5 December 2026, a Standard account pays a restocking fee of 10% of the item price [Addendum 2026-A §1] [Account Tier Rules §1]."
+      ],
+      "turns": [
+        {
+          "turnId": "TRN-d4b26db6",
+          "text": "An Enterprise account never pays a restocking fee [Account Tier Rules §3]. For an order placed on 5 December 2026, a Standard account pays a restocking fee of 10% of the item price [Addendum 2026-A §1] [Account Tier Rules §1].",
+          "kind": "answer",
+          "blocked": false,
+          "trace": [
+            {
+              "type": "llm",
+              "name": "step 1",
+              "ms": 9496,
+              "retries": 0,
+              "tokens": {
+                "in": 1412,
+                "out": 21
+              },
+              "output": [
+                "search_policies"
+              ]
+            },
+            {
+              "type": "retrieval",
+              "name": "search_policies",
+              "ms": 564,
+              "input": {
+                "query": "restocking fee Enterprise Standard account"
+              },
+              "output": {
+                "mode": "hybrid",
+                "addenda_attached": [],
+                "chunks": [
+                  {
+                    "ref": "Account Tier Rules §3",
+                    "rrf": 0.0328,
+                    "keyword": 9.8,
+                    "vector": 0.828
+                  },
+                  {
+                    "ref": "Account Tier Rules §1",
+                    "rrf": 0.0318,
+                    "keyword": 7.12,
+                    "vector": 0.735
+                  },
+                  {
+                    "ref": "Refund Policy §2",
+                    "rrf": 0.0318,
+                    "keyword": 4.53,
+                    "vector": 0.754
+                  },
+                  {
+                    "ref": "Account Tier Rules §2",
+                    "rrf": 0.0317,
+                    "keyword": 5.41,
+                    "vector": 0.741
+                  },
+                  {
+                    "ref": "Addendum 2026-A §1",
+                    "rrf": 0.0305,
+                    "keyword": 4.03,
+                    "vector": 0.73
+                  }
+                ]
+              }
+            },
+            {
+              "type": "llm",
+              "name": "step 2",
+              "ms": 4959,
+              "retries": 0,
+              "tokens": {
+                "in": 1910,
+                "out": 27
+              },
+              "output": [
+                "search_policies"
+              ]
+            },
+            {
+              "type": "retrieval",
+              "name": "search_policies",
+              "ms": 3389,
+              "input": {
+                "query": "Standard account restocking fee 5 December 2026"
+              },
+              "output": {
+                "mode": "hybrid",
+                "addenda_attached": [],
+                "chunks": [
+                  {
+                    "ref": "Addendum 2026-A §1",
+                    "rrf": 0.0328,
+                    "keyword": 9.83,
+                    "vector": 0.795
+                  },
+                  {
+                    "ref": "Account Tier Rules §1",
+                    "rrf": 0.032,
+                    "keyword": 7.12,
+                    "vector": 0.739
+                  },
+                  {
+                    "ref": "Refund Policy §2",
+                    "rrf": 0.0315,
+                    "keyword": 4.53,
+                    "vector": 0.744
+                  },
+                  {
+                    "ref": "Account Tier Rules §2",
+                    "rrf": 0.0315,
+                    "keyword": 5.41,
+                    "vector": 0.736
+                  },
+                  {
+                    "ref": "Account Tier Rules §3",
+                    "rrf": 0.031,
+                    "keyword": 5.41,
+                    "vector": 0.726
+                  }
+                ]
+              }
+            },
+            {
+              "type": "llm",
+              "name": "step 3",
+              "ms": 5102,
+              "retries": 0,
+              "tokens": {
+                "in": 2414,
+                "out": 83
+              },
+              "output": [
+                "respond"
+              ]
+            },
+            {
+              "type": "grounding",
+              "name": "passed",
+              "ms": 0,
+              "input": "An Enterprise account never pays a restocking fee [Account Tier Rules §3]. For an order placed on 5 December 2026, a Standard account pays a restocking fee of 10% of the item price [Addendum 2026-A §1] [Account Tier Rules §1].",
+              "output": []
+            }
+          ],
+          "latencyMs": 23514,
+          "tokensIn": 5736,
+          "tokensOut": 131,
+          "costUsd": 0.0020483000000000003
+        }
+      ]
+    }
+  ]
+}
